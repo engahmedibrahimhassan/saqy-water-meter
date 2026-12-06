@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Water meter log</title>
+<style>
+  :root {
+    --ink: #1c2b33;
+    --muted: #5c6b73;
+    --line: #d8e0e4;
+    --accent: #0b7285;
+    --warn-bg: #fff4e0;
+    --warn-line: #e8a13c;
+    --bar: #4fb3c4;
+    --bar-high: #e8a13c;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, "Segoe UI", Roboto, "Noto Sans", Arial, sans-serif;
+    background: #f2f5f6;
+    color: var(--ink);
+    line-height: 1.5;
+  }
+  .card {
+    max-width: 480px;
+    margin: 0 auto;
+    padding: 20px 16px 32px;
+  }
+  header h1 {
+    font-size: 1.5rem;
+    margin: 8px 0 2px;
+  }
+  header .fact {
+    color: var(--accent);
+    font-size: 0.85rem;
+    font-weight: 600;
+    margin: 0 0 4px;
+  }
+  header .intro {
+    color: var(--muted);
+    margin: 0 0 20px;
+  }
+  h2 {
+    font-size: 1rem;
+    margin: 24px 0 10px;
+    border-bottom: 1px solid var(--line);
+    padding-bottom: 6px;
+  }
+  label {
+    display: block;
+    font-size: 0.9rem;
+    font-weight: 600;
+    margin-bottom: 4px;
+  }
+  input[type="text"] {
+    width: 100%;
+    font-size: 1.2rem;
+    padding: 10px 12px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: #fff;
+    color: var(--ink);
+  }
+  button {
+    width: 100%;
+    margin-top: 10px;
+    font-size: 1.05rem;
+    font-weight: 600;
+    padding: 12px;
+    border: 0;
+    border-radius: 8px;
+    background: var(--accent);
+    color: #fff;
+    cursor: pointer;
+  }
+  button:active { opacity: 0.85; }
+  .callout {
+    border: 1px solid var(--warn-line);
+    background: var(--warn-bg);
+    border-radius: 8px;
+    padding: 10px 12px;
+    margin-top: 10px;
+    font-size: 0.95rem;
+  }
+  .callout strong { display: block; }
+  .chart {
+    display: flex;
+    align-items: flex-end;
+    gap: 8px;
+    height: 140px;
+    padding: 8px 4px 0;
+  }
+  .bar-wrap {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    height: 100%;
+    min-width: 0;
+  }
+  .bar-value {
+    font-size: 0.7rem;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+  .bar {
+    width: 100%;
+    background: var(--bar);
+    border-radius: 4px 4px 0 0;
+    min-height: 2px;
+  }
+  .bar.high { background: var(--bar-high); }
+  .bar-label {
+    font-size: 0.7rem;
+    color: var(--muted);
+    margin-top: 4px;
+    white-space: nowrap;
+  }
+  .caption {
+    font-size: 0.8rem;
+    color: var(--muted);
+    margin: 8px 0 0;
+  }
+  ul.rows {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  ul.rows li {
+    display: flex;
+    gap: 10px;
+    padding: 10px 4px;
+    border-bottom: 1px solid var(--line);
+    align-items: baseline;
+  }
+  ul.rows .num {
+    color: var(--muted);
+    font-size: 0.8rem;
+    min-width: 22px;
+  }
+  ul.rows .name { font-weight: 600; }
+  ul.rows .detail {
+    margin-left: auto;
+    text-align: right;
+    font-size: 0.8rem;
+    color: var(--muted);
+  }
+  .status {
+    font-size: 0.8rem;
+    color: var(--muted);
+    margin: 10px 0 0;
+  }
+  footer {
+    margin-top: 28px;
+    font-size: 0.85rem;
+    color: var(--muted);
+    text-align: center;
+  }
+</style>
+</head>
+<body>
+<div class="card">
+  <header>
+    <h1>Water meter log</h1>
+    <p class="fact">Step 1 of the prototype</p>
+    <p class="intro">Type the number you see on the water meter. The page keeps every reading on this phone.</p>
+  </header>
+
+  <h2>New reading</h2>
+  <label for="reading">Meter reading (m3)</label>
+  <input type="text" id="reading" inputmode="decimal" autocomplete="off">
+  <div class="callout" id="error" hidden>
+    <strong>Check the number</strong>
+    <span id="errorText"></span>
+  </div>
+  <button id="save">Save reading</button>
+<div class="callout" id="higher" hidden>
+    <strong>Use went up</strong>
+    <span id="higherText"></span>
+  </div>
+
+  <div id="chartSection" hidden>
+    <h2>Use per reading</h2>
+    <div class="chart" id="chart" role="img" aria-label="Water used (m3)"></div>
+    <p class="caption">Each bar is the use since the reading before. Last 6 shown. Highlighted = higher than the bar before.</p>
+  </div>
+
+  <h2 id="savedHeading">Saved readings (0)</h2>
+  <div class="callout" id="empty">
+    <strong>Nothing saved yet</strong>
+    Your first reading will show here.
+  </div>
+  <ul class="rows" id="rows"></ul>
+  <p class="status" id="status" role="status"></p>
+
+  <footer>Saved on this phone only. Nothing is sent or published.</footer>
+</div>
+
+<script>
+// A reading is: { id, date: "YYYY-MM-DD", value: number }
+var STORAGE_KEY = 'readings.v1';
+
+// Turn Arabic-Indic digits and the Arabic decimal separator into normal numbers.
+function toNumber(input) {
+  var digits = input
+    .replace(/[\u0660-\u0669]/g, function (c) { return String(c.charCodeAt(0) - 0x0660); })
+    .replace(/[\u06F0-\u06F9]/g, function (c) { return String(c.charCodeAt(0) - 0x06F0); })
+    .replace(/[\u066B\u060C,]/g, '.')
+    .replace(/[\u066C\s]/g, '');
+  return digits === '' ? NaN : Number(digits);
+}
+
+function today() {
+  return new Date().toISOString().slice(0, 10);
+}
+
+function loadReadings() {
+  try {
+    var raw = localStorage.getItem(STORAGE_KEY);
+    var data = raw ? JSON.parse(raw) : [];
+    return Array.isArray(data) ? data : [];
+  } catch (e) {
+    return [];
+  }
+}
+
+function saveReadings(readings) {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(readings));
+}
+
+var readings = loadReadings();
+
+var input = document.getElementById('reading');
+var errorBox = document.getElementById('error');
+var errorText = document.getElementById('errorText');
+var higherBox = document.getElementById('higher');
+var higherText = document.getElementById('higherText');
+var chartSection = document.getElementById('chartSection');
+var chart = document.getElementById('chart');
+var savedHeading = document.getElementById('savedHeading');
+var emptyBox = document.getElementById('empty');
+var rowsList = document.getElementById('rows');
+var status = document.getElementById('status');
+
+function showError(message) {
+  errorText.textContent = message;
+  errorBox.hidden = false;
+}
+
+function hideError() {
+  errorBox.hidden = true;
+}
+
+function add() {
+  var text = input.value;
+  var value = toNumber(text);
+  if (!text.trim() || Number.isNaN(value) || value < 0) {
+    showError('Type the number on the meter, for example 1234.5 or ١٢٣٤٫٥');
+    return;
+  }
+  var last = readings[readings.length - 1];
+  if (last && value < last.value) {
+    showError('The meter never goes down. Last reading was ' + last.value + '.');
+    return;
+  }
+  hideError();
+  readings.push({ id: Date.now(), date: today(), value: value });
+  saveReadings(readings);
+  input.value = '';
+  render();
+}
+
+// use = this reading minus the one before. higher = use is bigger than the previous use.
+function withUse() {
+  return readings.map(function (r, i) {
+    var use = i > 0 ? Math.round((r.value - readings[i - 1].value) * 100) / 100 : null;
+    var prevUse = i > 1 ? readings[i - 1].value - readings[i - 2].value : null;
+    var higher = use !== null && prevUse !== null && use > prevUse;
+    return { id: r.id, date: r.date, value: r.value, use: use, higher: higher };
+  });
+}
+
+function render() {
+  var rows = withUse();
+  var latest = rows[rows.length - 1];
+
+  // Warning when the newest use is higher than the period before.
+  if (latest && latest.higher) {
+    higherText.textContent = 'Your last use was ' + latest.use + ' m3, more than the period before. Check for a leak or extra watering.';
+    higherBox.hidden = false;
+  } else {
+higherBox.hidden = true;
+  }
+
+  // Bar chart of the last 6 uses.
+  var uses = rows.filter(function (r) { return r.use !== null; }).slice(-6);
+  if (uses.length > 0) {
+    chartSection.hidden = false;
+    chart.innerHTML = '';
+    var max = Math.max.apply(null, uses.map(function (r) { return r.use; }));
+    uses.forEach(function (r) {
+      var wrap = document.createElement('div');
+      wrap.className = 'bar-wrap';
+      var val = document.createElement('div');
+      val.className = 'bar-value';
+      val.textContent = r.use;
+      var bar = document.createElement('div');
+      bar.className = 'bar' + (r.higher ? ' high' : '');
+      bar.style.height = Math.max(2, Math.round((r.use / max) * 88)) + 'px';
+      var lab = document.createElement('div');
+      lab.className = 'bar-label';
+      lab.textContent = r.date.slice(5);
+      wrap.appendChild(val);
+      wrap.appendChild(bar);
+      wrap.appendChild(lab);
+      chart.appendChild(wrap);
+    });
+  } else {
+    chartSection.hidden = true;
+  }
+
+  // Saved readings, newest first.
+  savedHeading.textContent = 'Saved readings (' + readings.length + ')';
+  emptyBox.hidden = readings.length > 0;
+  rowsList.innerHTML = '';
+  var rev = rows.slice().reverse();
+  rev.forEach(function (r, i) {
+    var li = document.createElement('li');
+    var num = document.createElement('span');
+    num.className = 'num';
+    num.textContent = rev.length - i;
+    var name = document.createElement('span');
+    name.className = 'name';
+    name.textContent = r.value + ' m3';
+    var detail = document.createElement('span');
+    detail.className = 'detail';
+    detail.textContent = r.use === null
+      ? r.date + ' · first reading'
+      : r.date + ' · used ' + r.use + ' m3' + (r.higher ? ' · HIGHER than before' : '');
+    li.appendChild(num);
+    li.appendChild(name);
+    li.appendChild(detail);
+    rowsList.appendChild(li);
+  });
+
+  status.textContent = readings.length > 0 ? 'Saved on this phone.' : '';
+}
+
+document.getElementById('save').addEventListener('click', add);
+input.addEventListener('keydown', function (e) {
+  if (e.key === 'Enter') add();
+});
+
+render();
+</script>
+</body>
+</html>
