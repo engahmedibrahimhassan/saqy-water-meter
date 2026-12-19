@@ -23,10 +23,10 @@ In Al Dhafra, many homes and small farms only see their water use as one number 
 ## How to try it (2 minutes)
 
 1. Open the live MVP: https://engahmedibrahimhassan.github.io/saqy-water-meter/
-2. Enter a first meter reading and save it.
-3. Add a second, higher reading dated later, then a third.
-4. Watch the calculated use between readings and the chart update.
-5. Enter readings that rise faster than usual to see the early-warning flag.
+2. Enter **1000** as the first meter reading and tap **Save reading**.
+3. Enter **1002** as the second reading and tap **Save reading** (2 m³ used).
+4. Enter **1005** as the third reading and tap **Save reading** (3 m³ used, more than the previous period).
+5. Watch the calculated use and chart update — the **"Use went up"** warning appears because use rose from 2 m³ to 3 m³.
 
 ## Evidence from real users
 
