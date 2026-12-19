@@ -40,3 +40,13 @@ Two people outside the team tested the working core of the app — opening the M
 ## Feasibility and impact
 
 Saqy runs entirely in the browser, so it needs no app-store release and no new hardware: a phone and the existing water meter are enough. That keeps the cost of adoption close to zero for a household or small farm, while earlier leak detection saves both water and money. Next steps are reminders to take readings, Arabic-first onboarding for Al Dhafra users, and a simple monthly summary a family or farm can share.
+
+
+## Tools used
+
+- HTML
+- CSS
+- JavaScript
+- localStorage
+- GitHub Pages
+- Muse AI assistance
