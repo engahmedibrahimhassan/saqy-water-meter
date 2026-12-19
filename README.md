@@ -4,6 +4,8 @@ A browser-based mobile web app that helps homes and small farms in Al Dhafra rec
 
 **Live MVP:** https://engahmedibrahimhassan.github.io/saqy-water-meter/
 
+**For judges:** [JUDGES.md](JUDGES.md)
+
 ## The problem
 
 In Al Dhafra, many homes and small farms only see their water use as one number on a bill. A slow leak or a gradual rise in consumption is hard to notice from a single meter reading, so it can run for weeks before anyone acts. People need a simple way to turn occasional meter readings into a clear picture of use over time.
